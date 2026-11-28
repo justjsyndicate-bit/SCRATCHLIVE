@@ -58,6 +58,7 @@ public enum ScratchPatternLibrary {
 
 public enum TrackingScratchAction: Equatable {
     case retriggerCue(deck: TrackingDeck, direction: JogDirection)
+    case returnToCue(deck: TrackingDeck)
     /// Abstract gate state for the opposite deck. This is dry-run output only.
     case setCrossfaderOpen(Bool)
 }
@@ -119,7 +120,7 @@ public final class TrackingScratchEngine {
         guard [0.5, 1.0, 2.0].contains(multiplier) else { return }
         guard let slot = selectedPattern, (3...5).contains(slot) else { return }
         speedMultiplier = multiplier
-        resetClocks()
+        resetClocks(keepSpeed: true)
         for deck in [TrackingDeck.A, .B] where states[deck]?.active == true {
             scheduleFirstStep(for: deck, at: time)
         }
@@ -148,8 +149,7 @@ public final class TrackingScratchEngine {
         state.stepIndex = 0
         state.lastFaderOpen = true
         states[deck] = state
-        return wasActive ? [.retriggerCue(deck: deck, direction: .backward),
-                            .setCrossfaderOpen(true)] : []
+        return wasActive ? [.returnToCue(deck: deck), .setCrossfaderOpen(true)] : []
     }
 
     /// Jog reversal retriggers Cue. First movement starts a scratch but does not
@@ -216,7 +216,7 @@ public final class TrackingScratchEngine {
         states[deck] = state
     }
 
-    private func resetClocks() {
+    private func resetClocks(keepSpeed: Bool = false) {
         for deck in [TrackingDeck.A, .B] {
             var state = states[deck] ?? DeckState()
             state.nextStepTime = nil
@@ -224,6 +224,6 @@ public final class TrackingScratchEngine {
             state.lastFaderOpen = nil
             states[deck] = state
         }
-        speedMultiplier = 1.0
+        if !keepSpeed { speedMultiplier = 1.0 }
     }
 }
