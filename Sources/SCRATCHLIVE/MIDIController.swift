@@ -177,7 +177,7 @@ public final class MIDIController {
             case let .returnToCue(deck):
                 print("[TRACKING DRY-RUN] Would return Deck \(deck) to its Cue point")
             case let .setCrossfaderOpen(deck, open):
-                print("[TRACKING DRY-RUN] Would set Deck \(deck.opposite) cut gate: \(open ? "OPEN" : "CUT")")
+                print("[TRACKING DRY-RUN] Would set Deck \(deck) cut gate: \(open ? "OPEN" : "CUT")")
             }
         }
     }
