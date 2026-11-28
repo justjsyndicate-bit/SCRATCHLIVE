@@ -58,7 +58,7 @@ See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md) for the current byte 
 
 ## Tracking Scratch dry-run (implemented)
 
-The pure Swift engine now includes six editable 16-step starter gate patterns inspired by common scratch techniques: Baby/Open, Transformer, Chirp, 1-Click Flare, 2-Click Flare, and Crab Roll. It tracks both decks independently, retriggers a Cue action on jog-direction reversal, returns to Cue and restores an open gate on platter release, and schedules gate steps using the explicitly supplied opposite-deck BPM.
+The pure Swift engine now includes idempotent jog-touch handling and skips stale intermediate gate changes after a delayed scheduler wake to avoid catch-up bursts. It includes six editable 16-step starter gate patterns inspired by common scratch techniques: Baby/Open, Transformer, Chirp, 1-Click Flare, 2-Click Flare, and Crab Roll. It tracks both decks independently, retriggers a Cue action on jog-direction reversal, returns to Cue and restores an open gate on platter release, and schedules gate steps using the explicitly supplied opposite-deck BPM.
 
 Run an opt-in simulation (replace BPM values with the current Serato deck BPMs):
 
@@ -68,16 +68,16 @@ Run an opt-in simulation (replace BPM values with the current Serato deck BPMs):
 
 The program advances pattern steps on a continuous 2 ms monotonic timer and prints hypothetical Cue/fader actions only. It does **not** transmit MIDI, move Serato's crossfader, trigger Serato Cue points, or read BPM from Serato. Pattern steps are original educational approximations, not Pioneer/Serato's unpublished six REV1 pattern definitions. See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md).
 
-## Not yet implemented / requires real hardware validation
+## What you can test now / what is still blocked
 
-- Automatic MIDI execution of Cue/fader actions; the engine currently emits dry-run actions only
+- Actual Tracking Scratch control in Serato: the engine currently emits dry-run actions only. The existing `--send-note` and `--send-cc` commands are deliberate one-shot IAC diagnostics, not automatic scratch control.
 - Exact proprietary REV1 pad 1–6 pattern timing; the included six starter patterns are original approximations
-- Opposite-deck BPM acquisition and synchronization
+- Opposite-deck BPM acquisition and synchronization; BPM is manually entered in dry-run mode
 - Automatic controller mode switching
 - Packaged `.app`, installer, and automatic launch agent
 - End-to-end latency and dual-deck performance validation
 
-The public Serato MIDI mapping interface does not provide arbitrary virtual-platter control. Consequently this project treats jog motion as an input to supported software controls, not as a replacement platter signal. No claim is made that the native DDJ-REV1 Tracking Scratch mode can be enabled on Hercules hardware.
+The public Serato MIDI mapping interface does not provide arbitrary virtual-platter control. Consequently a true REV1-equivalent Tracking Scratch experience cannot be honestly marked ready on this controller through the current MIDI bridge. The project can currently validate jog input, simulate Cue/fader intent, and send manually requested diagnostic MIDI messages, but it cannot drive Serato's virtual platter. No claim is made that the native DDJ-REV1 Tracking Scratch mode can be enabled on Hercules hardware.
 
 ## Privacy and safety
 
