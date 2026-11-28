@@ -14,7 +14,7 @@
 - [x] Half/double speed model for pattern slots 3–5.
 - [x] Stop/reset safety action restores the abstract gate to open.
 - [x] Continuous 2 ms monotonic scheduler in CLI dry-run mode.
-- [ ] Run the complete XCTest suite on the target Mac and record results.
+- [ ] Run the complete XCTest suite on the target Mac and record results. GitHub Actions macOS CI is now configured to run `swift test` and a release build on pushes/PRs.
 - [ ] Validate scheduler jitter over at least 60 seconds at several BPM values.
 - [ ] Confirm no pattern continues after platter release or stop.
 
