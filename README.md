@@ -45,16 +45,19 @@ Do not map an unverified CC to the master output or a live crossfader during per
 
 ## Current implementation scope
 
-- Core MIDI client and input/output ports
+- Core MIDI client and input/output ports with endpoint refresh notifications
 - MIDI source and destination discovery
-- Raw MIDI packet logging
-- Candidate jog/touch event labels (diagnostic hints only)
-- IAC MIDI Note and CC test output
+- MIDI packet parsing into individual messages (including concatenated messages)
+- Verified Inpulse jog, scratch, jog-touch, and crossfader labels
+- IAC MIDI Note and CC test output (manual only; no automatic output on startup)
+- Unit tests for the captured controller messages
+
+See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md) for the current byte map and confidence notes.
 
 ## Not yet implemented / requires real hardware validation
 
-- Automatic Cue retriggering
-- Six rhythmic cut patterns
+- Automatic Cue retriggering and automatic cut-pattern playback (not implemented yet)
+- Six REV1 rhythmic cut patterns (Serato documents six selectable patterns, but their exact timing data is not exposed in the public quickstart guide)
 - Opposite-deck BPM acquisition and synchronization
 - Automatic controller mode switching
 - Packaged `.app`, installer, and automatic launch agent
