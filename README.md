@@ -18,7 +18,13 @@ The companion can enumerate Core MIDI sources/destinations, monitor incoming MID
 
 ## Build
 
-Install full Xcode (not only Command Line Tools), select it with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`, then:
+A standalone engine smoke-test runner is available without Swift Package Manager:
+
+```sh
+bash Scripts/test-engine.sh
+```
+
+For the complete XCTest suite, install full Xcode (not only Command Line Tools), select it with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`, then:
 
 ```sh
 swift build -c release
