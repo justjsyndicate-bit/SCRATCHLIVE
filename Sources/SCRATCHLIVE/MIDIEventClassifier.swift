@@ -107,14 +107,24 @@ public enum MIDIEventClassifier {
             if value == 0x7F { return "DECK B JOG BACKWARD" }
             return "DECK B JOG (OTHER VALUE)"
         }
+        if status == 0xB1 && data1 == 0x0A {
+            if value == 0x01 { return "DECK A SCRATCH FORWARD" }
+            if value == 0x7F { return "DECK A SCRATCH BACKWARD" }
+            return "DECK A SCRATCH (OTHER VALUE)"
+        }
+        if status == 0xB2 && data1 == 0x0A {
+            if value == 0x01 { return "DECK B SCRATCH FORWARD" }
+            if value == 0x7F { return "DECK B SCRATCH BACKWARD" }
+            return "DECK B SCRATCH (OTHER VALUE)"
+        }
 
         switch (status, data1) {
         case (0xB0, 0x20): return "CONFIRMED CROSSFADER SIGNAL (CH 1 / CC 32)"
         case (0xB0, 0x00): return "DIAGNOSTIC CC 0 (CH 1)"
-        case (0xB1, 0x0A): return "CANDIDATE DECK A SCRATCH"
-        case (0x91, 0x08): return "CANDIDATE DECK A JOG TOUCH"
-        case (0xB2, 0x0A): return "CANDIDATE DECK B SCRATCH"
-        case (0x92, 0x08): return "CANDIDATE DECK B JOG TOUCH"
+        case (0x91, 0x08):
+            return value == 0 ? "DECK A JOG TOUCH RELEASE (NOTE-OFF)" : "DECK A JOG TOUCH EVENT"
+        case (0x92, 0x08):
+            return value == 0 ? "DECK B JOG TOUCH RELEASE (NOTE-OFF)" : "DECK B JOG TOUCH EVENT"
         default: return "OTHER MIDI"
         }
     }
