@@ -8,6 +8,8 @@ public final class MIDIController {
     private var outputPort = MIDIPortRef()
     private var connectedEndpoints = Set<MIDIUniqueID>()
     private var iacDestination: MIDIEndpointRef = 0
+    private let trackingEngine = TrackingScratchEngine()
+    private var trackingDryRunEnabled = false
 
     public init() {}
 
@@ -122,6 +124,60 @@ public final class MIDIController {
             print("\\nIAC destination not detected. Enable IAC Driver in Audio MIDI Setup.")
         } else {
             print("\\nIAC destination selected: \(Self.name(of: iacDestination))")
+        }
+    }
+
+
+    /// Enables local simulation only. Actions are printed and never sent to IAC.
+    public func enableTrackingDryRun(patternSlot: Int, bpmA: Double, bpmB: Double) {
+        guard ScratchPatternLibrary.pattern(for: patternSlot) != nil,
+              (40.0...300.0).contains(bpmA), (40.0...300.0).contains(bpmB) else {
+            print("[TRACKING] Invalid pattern or BPM. Dry-run remains disabled.")
+            return
+        }
+        trackingEngine.setBPM(bpmA, for: .A)
+        trackingEngine.setBPM(bpmB, for: .B)
+        trackingEngine.selectPattern(patternSlot)
+        trackingDryRunEnabled = true
+        let name = ScratchPatternLibrary.pattern(for: patternSlot)?.name ?? "Unknown"
+        print("[TRACKING DRY-RUN] Pattern \(patternSlot): \(name)")
+        print("[TRACKING DRY-RUN] Deck A BPM: \(bpmA), Deck B BPM: \(bpmB)")
+        print("[TRACKING DRY-RUN] Simulated Cue/fader actions only; no MIDI output.")
+    }
+
+    private func processTrackingMessage(_ bytes: [UInt8]) {
+        guard trackingDryRunEnabled, bytes.count >= 3 else { return }
+        let status = bytes[0]
+        let control = bytes[1]
+        let value = bytes[2]
+        let now = ProcessInfo.processInfo.systemUptime
+        var actions: [TrackingScratchAction] = []
+
+        if status == 0x91 && control == 0x08 {
+            actions = trackingEngine.setJogTouch(value == 0x7F, on: .A, at: now)
+        } else if status == 0x92 && control == 0x08 {
+            actions = trackingEngine.setJogTouch(value == 0x7F, on: .B, at: now)
+        } else if (status == 0xB1 || status == 0xB2) && (control == 0x09 || control == 0x0A) {
+            let deck: TrackingDeck = status == 0xB1 ? .A : .B
+            let direction: JogDirection?
+            if (0x01...0x3F).contains(value) { direction = .forward }
+            else if (0x40...0x7F).contains(value) { direction = .backward }
+            else { direction = nil }
+            if let direction {
+                actions = trackingEngine.handleJog(direction, on: deck, at: now)
+                actions += trackingEngine.tick(at: now)
+            }
+        }
+
+        for action in actions {
+            switch action {
+            case let .retriggerCue(deck, direction):
+                print("[TRACKING DRY-RUN] Would retrigger Cue on Deck \(deck) after \(direction) reversal")
+            case let .returnToCue(deck):
+                print("[TRACKING DRY-RUN] Would return Deck \(deck) to its Cue point")
+            case let .setCrossfaderOpen(open):
+                print("[TRACKING DRY-RUN] Would set cut gate: \(open ? "OPEN" : "CUT")")
+            }
         }
     }
 
