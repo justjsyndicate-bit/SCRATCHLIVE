@@ -14,11 +14,11 @@
 - [x] Half/double speed model for pattern slots 3–5.
 - [x] Stop/reset safety action restores the abstract gate to open.
 - [x] Continuous 2 ms monotonic scheduler in CLI dry-run mode.
-- [ ] Run the complete XCTest suite on the target Mac and record results. GitHub Actions macOS CI is now configured to run `swift test` and a release build on pushes/PRs.
-- [ ] Validate scheduler jitter over at least 60 seconds at several BPM values.
+- [ ] Run the complete XCTest suite on the target Mac and record results. GitHub Actions macOS CI is configured; verify its latest run is green.
+- [ ] Validate scheduler jitter over at least 60 seconds at several BPM values, on both decks.
 - [ ] Confirm no pattern continues after platter release or stop.
 
-## Phase 3 — Serato coexistence and safe MIDI mapping — NOT STARTED
+## Phase 3 — Serato coexistence and safe MIDI mapping — NOT STARTED (requires user-side Serato test)
 - [ ] Confirm SCRATCHLIVE and Serato can receive Hercules input simultaneously.
 - [ ] Back up Serato MIDI mappings and preferences.
 - [ ] Manually map a harmless Cue action from IAC and verify Note on/off behavior.
@@ -31,8 +31,8 @@
 - [ ] Add validated BPM updates only after the source and update cadence are proven.
 - [ ] Measure timing against Serato's deck clock; quantify drift and latency.
 
-## Phase 5 — Controlled MIDI execution — BLOCKED BY PHASES 3–4
-- [ ] Add explicit user-armed output mode, disabled by default.
+## Phase 5 — Controlled MIDI execution — BLOCKED BY PHASES 3–4 and hardware validation
+- [ ] Add explicit user-armed output mode, disabled by default. Do not enable until exact Serato Cue/fader mappings and BPM source are confirmed.
 - [ ] Route only verified Cue/fader messages to the selected IAC endpoint.
 - [ ] Add panic/stop action that restores safe gate state and cancels scheduled actions.
 - [ ] Add rate limits, duplicate suppression and output logging.
