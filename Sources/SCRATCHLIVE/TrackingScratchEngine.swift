@@ -131,13 +131,12 @@ public final class TrackingScratchEngine {
         var state = states[deck] ?? DeckState()
         if isTouched {
             state.touched = true
-            state.active = true
+            state.active = false
             state.lastDirection = nil
             state.stepIndex = 0
             state.nextStepTime = nil
             state.lastFaderOpen = nil
             states[deck] = state
-            if selectedPattern != nil { scheduleFirstStep(for: deck, at: time) }
             return []
         }
 
