@@ -81,8 +81,9 @@ final class TrackingScratchEngineTests: XCTestCase {
         _ = engine.setJogTouch(true, on: .A, at: 0)
         _ = engine.handleJog(.forward, on: .A, at: 0)
         _ = engine.tick(at: 0)
+        // The gate is already OPEN, so release must not emit a duplicate OPEN.
         XCTAssertEqual(engine.setJogTouch(false, on: .A, at: 0.05),
-                       [.returnToCue(deck: .A), .setCrossfaderOpen(deck: .B, open: true)])
+                       [.returnToCue(deck: .A)])
         XCTAssertTrue(engine.tick(at: 1.0).isEmpty)
     }
 
@@ -92,6 +93,42 @@ final class TrackingScratchEngineTests: XCTestCase {
         _ = engine.setJogTouch(true, on: .A, at: 0)
         _ = engine.handleJog(.forward, on: .A, at: 0)
         XCTAssertTrue(engine.tick(at: 5).isEmpty)
+    }
+
+    func testDuplicateTouchPressDoesNotRestartActivePatternClock() {
+        let engine = TrackingScratchEngine()
+        engine.setBPM(120, for: .B)
+        engine.selectPattern(2, at: 0)
+        _ = engine.setJogTouch(true, on: .A, at: 0)
+        _ = engine.handleJog(.forward, on: .A, at: 0)
+        XCTAssertEqual(engine.tick(at: 0), [.setCrossfaderOpen(deck: .B, open: true)])
+        XCTAssertTrue(engine.setJogTouch(true, on: .A, at: 0.10).isEmpty)
+        XCTAssertEqual(engine.tick(at: 0.25), [.setCrossfaderOpen(deck: .B, open: false)])
+    }
+
+    func testLateSchedulerTickEmitsOnlyLatestGateWithoutCatchUpBurst() {
+        let engine = TrackingScratchEngine()
+        engine.setBPM(120, for: .B)
+        engine.selectPattern(2, at: 0)
+        _ = engine.setJogTouch(true, on: .A, at: 0)
+        _ = engine.handleJog(.forward, on: .A, at: 0)
+        XCTAssertEqual(engine.tick(at: 0.50), [.setCrossfaderOpen(deck: .B, open: true)])
+        XCTAssertTrue(engine.tick(at: 0.501).isEmpty)
+    }
+
+    func testReleaseDuringCutRestoresOpenGateExactlyOnce() {
+        let engine = TrackingScratchEngine()
+        engine.setBPM(120, for: .B)
+        engine.selectPattern(2, at: 0)
+        _ = engine.setJogTouch(true, on: .A, at: 0)
+        _ = engine.handleJog(.forward, on: .A, at: 0)
+        _ = engine.tick(at: 0)
+        XCTAssertEqual(engine.tick(at: 0.25), [.setCrossfaderOpen(deck: .B, open: false)])
+        XCTAssertEqual(engine.setJogTouch(false, on: .A, at: 0.30), [
+            .returnToCue(deck: .A),
+            .setCrossfaderOpen(deck: .B, open: true)
+        ])
+        XCTAssertTrue(engine.setJogTouch(false, on: .A, at: 0.31).isEmpty)
     }
 
 }
