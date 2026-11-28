@@ -94,8 +94,8 @@ public enum MIDIEventClassifier {
 
         let data1 = bytes[1]
         switch (status, data1) {
-        case (0xB0, 0x00): return "CANDIDATE CROSSFADER (CH 1 / CC 0)"
-        case (0xB0, 0x20): return "DIAGNOSTIC CC 32 (CH 1)"
+        case (0xB0, 0x20): return "CONFIRMED CROSSFADER SIGNAL (CH 1 / CC 32)"
+        case (0xB0, 0x00): return "DIAGNOSTIC CC 0 (CH 1)"
         case (0xB1, 0x09): return "CANDIDATE DECK A JOG"
         case (0xB1, 0x0A): return "CANDIDATE DECK A SCRATCH"
         case (0x91, 0x08): return "CANDIDATE DECK A JOG TOUCH"
