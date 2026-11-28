@@ -64,7 +64,7 @@ Run an opt-in simulation (replace BPM values with the current Serato deck BPMs):
 ./build/scratchlive --dry-run 4 120 126
 ```
 
-The program prints hypothetical Cue/fader actions only. It does **not** transmit MIDI, move Serato's crossfader, trigger Serato Cue points, or read BPM from Serato. Pattern steps are original educational approximations, not Pioneer/Serato's unpublished six REV1 pattern definitions. See [docs/SCRATCH-PATTERNS.md](docs/SCRATCH-PATTERNS.md).
+The program prints hypothetical Cue/fader actions only. It does **not** transmit MIDI, move Serato's crossfader, trigger Serato Cue points, or read BPM from Serato. Pattern steps are original educational approximations, not Pioneer/Serato's unpublished six REV1 pattern definitions. See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md).
 
 ## Not yet implemented / requires real hardware validation
 
