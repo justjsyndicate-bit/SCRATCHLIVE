@@ -129,6 +129,9 @@ public final class TrackingScratchEngine {
     public func setJogTouch(_ isTouched: Bool, on deck: TrackingDeck,
                             at time: TimeInterval) -> [TrackingScratchAction] {
         var state = states[deck] ?? DeckState()
+        // Ignore duplicate MIDI touch messages; they must not restart an active
+        // scratch clock or clear its direction/fader state.
+        guard state.touched != isTouched else { return [] }
         if isTouched {
             state.touched = true
             state.active = false
@@ -146,9 +149,15 @@ public final class TrackingScratchEngine {
         state.lastDirection = nil
         state.nextStepTime = nil
         state.stepIndex = 0
+        let shouldRestoreOpenGate = state.lastFaderOpen != true
         state.lastFaderOpen = true
         states[deck] = state
-        return wasActive ? [.returnToCue(deck: deck), .setCrossfaderOpen(deck: deck.opposite, open: true)] : []
+        guard wasActive else { return [] }
+        var actions: [TrackingScratchAction] = [.returnToCue(deck: deck)]
+        if shouldRestoreOpenGate {
+            actions.append(.setCrossfaderOpen(deck: deck.opposite, open: true))
+        }
+        return actions
     }
 
     /// Jog reversal retriggers Cue. First movement starts a scratch but does not
@@ -179,17 +188,30 @@ public final class TrackingScratchEngine {
                   let oppositeBPM = bpm[deck.opposite] else { continue }
             if state.nextStepTime == nil { state.nextStepTime = time }
             let stepDuration = (60.0 / oppositeBPM) / 4.0 / speedMultiplier
-            var iterations = 0
-            while let due = state.nextStepTime, due <= time, iterations < 128 {
-                let open = pattern.steps[state.stepIndex]
-                if state.lastFaderOpen != open {
-                    actions.append(.setCrossfaderOpen(deck: deck.opposite, open: open))
-                    state.lastFaderOpen = open
-                }
-                state.stepIndex = (state.stepIndex + 1) % pattern.steps.count
-                state.nextStepTime = due + stepDuration
-                iterations += 1
+            guard stepDuration.isFinite, stepDuration > 0,
+                  let due = state.nextStepTime, due <= time else {
+                states[deck] = state
+                continue
             }
+
+            // Skip stale intermediate gates if the scheduler wakes late. Emitting
+            // a burst of old OPEN/CUT states is unsafe and cannot be heard anyway.
+            // Preserve the original clock phase while selecting the latest due step.
+            let dueStepsDouble = floor((time - due) / stepDuration) + 1
+            guard dueStepsDouble.isFinite, dueStepsDouble >= 1,
+                  dueStepsDouble < Double(Int.max) else {
+                states[deck] = state
+                continue
+            }
+            let dueSteps = Int(dueStepsDouble)
+            let latestStepIndex = (state.stepIndex + dueSteps - 1) % pattern.steps.count
+            let open = pattern.steps[latestStepIndex]
+            if state.lastFaderOpen != open {
+                actions.append(.setCrossfaderOpen(deck: deck.opposite, open: open))
+                state.lastFaderOpen = open
+            }
+            state.stepIndex = (state.stepIndex + dueSteps) % pattern.steps.count
+            state.nextStepTime = due + Double(dueSteps) * stepDuration
             states[deck] = state
         }
         return actions
