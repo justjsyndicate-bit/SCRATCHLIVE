@@ -68,8 +68,8 @@ The program prints hypothetical Cue/fader actions only. It does **not** transmit
 
 ## Not yet implemented / requires real hardware validation
 
-- Automatic Cue retriggering and automatic cut-pattern playback (not implemented yet)
-- Six REV1 rhythmic cut patterns (Serato documents six selectable patterns, but their exact timing data is not exposed in the public quickstart guide)
+- Automatic MIDI execution of Cue/fader actions; the engine currently emits dry-run actions only
+- Exact proprietary REV1 pad 1–6 pattern timing; the included six starter patterns are original approximations
 - Opposite-deck BPM acquisition and synchronization
 - Automatic controller mode switching
 - Packaged `.app`, installer, and automatic launch agent
