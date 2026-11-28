@@ -50,7 +50,9 @@ Do not map an unverified CC to the master output or a live crossfader during per
 - MIDI packet parsing into individual messages (including concatenated messages)
 - Verified Inpulse jog, scratch, jog-touch, and crossfader labels
 - IAC MIDI Note and CC test output (manual only; no automatic output on startup)
-- Unit tests for the captured controller messages
+- Per-deck Tracking Scratch dry-run engine with six editable starter patterns
+- CLI dry-run input path for verified jog/touch messages and manually supplied BPM
+- Unit tests for MIDI classification and Tracking Scratch engine behavior
 
 See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md) for the current byte map and confidence notes.
 
