@@ -47,3 +47,27 @@ The user's specific test labels `01` as forward and `7F` as backward. Intermedia
 This map is input identification only. It does not yet implement Cue retriggering, BPM-locked scratch timing, or automatic crossfader cut patterns. Serato's DDJ-REV1 guide says Tracking Scratch uses the opposite deck's BPM, triggers Cue points while moving the jog, and offers six crossfader patterns; it does not publish the exact six pattern timing sequences. We must not claim exact REV1 parity from this MIDI map alone.
 
 Serato reference: [Pioneer DJ DDJ-REV1 Quickstart Guide](https://support.serato.com/hc/en-us/articles/10173701209103-Pioneer-DJ-DDJ-REV1-Quickstart-Guide).
+
+
+## Scratch vocabulary and implementation notes
+
+The starter library uses six 16-step binary gate sequences:
+
+| Slot | Starter name | Scratch concept | Notes |
+| --- | --- | --- | --- |
+| 1 | Baby / Open | Baby scratch | Record/jog motion is the technique; fader remains open in this basic gate model |
+| 2 | Transformer | Transformer | Repeated open/closed cuts |
+| 3 | Chirp | Chirp | Short opening/closing accents; the record hand must be coordinated with the fader hand |
+| 4 | 1-Click Flare | One-click flare | One silent interruption per modeled stroke cycle |
+| 5 | 2-Click Flare | Two-click flare | Two interruptions per modeled stroke cycle |
+| 6 | Crab Roll | Crab | Rapid repeated cuts |
+
+These are educational starter rhythms represented as open/cut gates, not a complete physical simulation of the named scratch techniques. Real baby, chirp, flare and crab sounds depend on coordinated record movement and fader timing; a gate mask alone cannot reproduce the hand technique. The 16-step masks are original approximations and can be replaced with custom masks in code.
+
+Research references:
+- [Serato DDJ-REV1 Quickstart Guide](https://support.serato.com/hc/en-us/articles/10173701209103-Pioneer-DJ-DDJ-REV1-Quickstart-Guide) — confirms six selectable Tracking Scratch cut patterns, opposite-deck BPM timing, Cue retrigger behavior, and half/double speed for patterns 3–5; does not publish the exact six sequences.
+- [Serato DDJ-REV1 Quickstart Guide Lite](https://support.serato.com/hc/en-us/articles/10317843079823-Pioneer-DJ-DDJ-REV1-Quickstart-Guide-Lite) — independently describes the same core Tracking Scratch behavior.
+- [School of Scratch](https://schoolofscratch.com/) — learning material covering baby, flare, crab and related scratch vocabulary.
+- [Turntablist Transcription Method guide](https://lcme.uwl.ac.uk/media/tmpfvcmu/ttm-guide-may-2021.pdf) — curriculum-based progression of scratch techniques; terminology can vary by teacher and region.
+
+Do not label these six starter rhythms as exact Pioneer pad 1–6 patterns. The official public guide does not disclose their timing tables.
