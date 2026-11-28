@@ -31,7 +31,7 @@ public final class MIDIController {
 
         let inputStatus = MIDIInputPortCreateWithBlock(
             client, "SCRATCHLIVE Input" as CFString, &inputPort
-        ) { packetList, _ in
+        ) { [weak self] packetList, _ in
             let packetCount = Int(packetList.pointee.numPackets)
             var packet = packetList.pointee.packet
 
@@ -48,7 +48,7 @@ public final class MIDIController {
                         for message in messages {
                             let label = MIDIEventClassifier.classify(message)
                             print("[MIDI IN] \(label): \(MIDIEventClassifier.hex(message))")
-                            processTrackingMessage(message)
+                            self?.processTrackingMessage(message)
                         }
                     }
                 }
