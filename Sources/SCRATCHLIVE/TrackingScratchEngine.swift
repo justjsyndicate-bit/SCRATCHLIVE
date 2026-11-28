@@ -11,7 +11,7 @@ public enum JogDirection: Equatable {
     case backward
 }
 
-public enum ScratchTechnique: String, CaseIterable {
+public enum ScratchTechnique: String, CaseIterable, Equatable {
     case baby, transformer, chirp, flareOneClick, flareTwoClick, crab
 }
 
