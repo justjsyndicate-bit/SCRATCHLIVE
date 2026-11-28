@@ -1,0 +1,69 @@
+# SCRATCHLIVE
+
+A lightweight macOS Core MIDI companion for exploring REV1-style Tracking Scratch workflows with the Hercules DJControl Inpulse 300 MK2 and Serato DJ Pro.
+
+## Important status
+
+This repository starts as a **MIDI diagnostic and bridge prototype**, not a finished native Serato Tracking Scratch implementation. Serato remains the audio engine. The project does not patch Serato, impersonate a Pioneer DDJ-REV1, or modify Hercules firmware.
+
+The companion can enumerate Core MIDI sources/destinations, monitor incoming MIDI packets, classify candidate Inpulse 300 MK2 jog events, and send test MIDI messages to an IAC destination. Exact hardware messages and simultaneous MIDI access must be verified on the target Mac before enabling automatic actions.
+
+## Target environment
+
+- 12-inch Intel MacBook (2017), 8 GB RAM
+- macOS Ventura 13
+- Hercules DJControl Inpulse 300 MK2
+- Serato DJ Pro
+- Swift 5 / Core MIDI
+
+## Build
+
+Install Xcode Command Line Tools, then:
+
+```sh
+swift build -c release
+.build/release/scratchlive
+```
+
+## Enable IAC
+
+1. Open Applications → Utilities → Audio MIDI Setup.
+2. Choose Window → Show MIDI Studio.
+3. Open IAC Driver and enable **Device is online**.
+4. Ensure at least one IAC bus exists.
+5. Start SCRATCHLIVE and inspect the enumerated MIDI destinations.
+
+## Safe validation sequence
+
+1. Close Serato for the first input-only test; connect the Hercules and run SCRATCHLIVE.
+2. Move/touch/release each jogwheel. Save the raw event output.
+3. Repeat with Serato open to determine whether the device exposes input to both processes concurrently.
+4. Use the included `--send-note` and `--send-cc` test commands only after confirming the IAC destination. Initially map these only to harmless, unused Serato controls.
+5. Verify Hot Cue triggering and fader mapping manually in Serato MIDI Assign mode.
+
+Do not map an unverified CC to the master output or a live crossfader during performance. Make a Serato MIDI-map backup first.
+
+## Current implementation scope
+
+- Core MIDI client and input/output ports
+- MIDI source and destination discovery
+- Raw MIDI packet logging
+- Candidate jog/touch event labels (diagnostic hints only)
+- IAC MIDI Note and CC test output
+
+## Not yet implemented / requires real hardware validation
+
+- Automatic Cue retriggering
+- Six rhythmic cut patterns
+- Opposite-deck BPM acquisition and synchronization
+- Automatic controller mode switching
+- Packaged `.app`, installer, and automatic launch agent
+- End-to-end latency and dual-deck performance validation
+
+The public Serato MIDI mapping interface does not provide arbitrary virtual-platter control. Consequently this project treats jog motion as an input to supported software controls, not as a replacement platter signal. No claim is made that the native DDJ-REV1 Tracking Scratch mode can be enabled on Hercules hardware.
+
+## Privacy and safety
+
+SCRATCHLIVE does not access music files, network services, Serato databases, or hardware firmware. It logs MIDI data locally to the terminal only. It does not send MIDI automatically on startup.
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/VALIDATION.md](docs/VALIDATION.md).
