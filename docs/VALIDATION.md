@@ -39,7 +39,19 @@ Target: Intel MacBook 12-inch (2017), 8 GB RAM, macOS Ventura 13, Serato DJ Pro,
 4. Only after that succeeds, test a suitable software fader mapping at low volume.
 5. Restore the original mapping after testing if needed.
 
-## Required evidence before implementing automatic patterns
+## Test E — Tracking Scratch dry-run
+
+1. Build using `Scripts/build-local.sh` if SwiftPM cannot resolve the local SDK.
+2. Obtain the current BPM shown by Serato for each deck.
+3. Start `./build/scratchlive --dry-run 4 120 126` using the actual BPM values.
+4. Touch Deck A, move the jog forward/backward, then release. Repeat on Deck B.
+5. Confirm that logs show Cue retrigger only on direction reversal and return-to-Cue on release.
+6. Confirm that gate events are labeled DRY-RUN and that no `[MIDI OUT]` messages appear.
+7. Try pattern slots 1–6. Slots 3–5 support half/double speed in the engine model.
+
+This test validates deterministic logic only. It does not prove that Serato receives Cue/fader commands or that the BPM clock matches Serato's internal scheduler.
+
+## Required evidence before enabling automatic MIDI actions
 - Raw MIDI log for both jogwheels.
 - Confirmation of simultaneous input capture.
 - Confirmation that IAC input reaches Serato.
