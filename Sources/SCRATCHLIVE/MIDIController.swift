@@ -157,7 +157,7 @@ public final class MIDIController {
             actions = trackingEngine.setJogTouch(value == 0x7F, on: .A, at: now)
         } else if status == 0x92 && control == 0x08 {
             actions = trackingEngine.setJogTouch(value == 0x7F, on: .B, at: now)
-        } else if (status == 0xB1 || status == 0xB2) && (control == 0x09 || control == 0x0A) {
+        } else if (status == 0xB1 || status == 0xB2) && control == 0x0A {
             let deck: TrackingDeck = status == 0xB1 ? .A : .B
             let direction: JogDirection?
             if (0x01...0x3F).contains(value) { direction = .forward }
