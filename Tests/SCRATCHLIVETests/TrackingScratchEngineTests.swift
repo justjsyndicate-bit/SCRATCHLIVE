@@ -2,60 +2,61 @@ import XCTest
 @testable import SCRATCHLIVE
 
 final class TrackingScratchEngineTests: XCTestCase {
-    func testJogRetriggersCueOnlyWhileTouched() {
+    func testSixStarterPatternsAreAvailableAndHaveSixteenSteps() {
+        XCTAssertEqual(ScratchPatternLibrary.all.count, 6)
+        XCTAssertTrue(ScratchPatternLibrary.all.allSatisfy { $0.steps.count == 16 })
+        XCTAssertEqual(ScratchPatternLibrary.pattern(for: 6)?.technique, .crab)
+    }
+
+    func testJogReversalRetriggersCueOnlyWhenTouched() {
         let engine = TrackingScratchEngine()
         XCTAssertTrue(engine.handleJog(.forward, on: .A).isEmpty)
-
         _ = engine.setJogTouch(true, on: .A, at: 0)
-        XCTAssertEqual(engine.handleJog(.backward, on: .A), [
-            .retriggerCue(deck: .A, direction: .backward)
-        ])
-        XCTAssertTrue(engine.handleJog(.forward, on: .B).isEmpty)
+        XCTAssertTrue(engine.handleJog(.forward, on: .A, at: 0.01).isEmpty)
+        XCTAssertEqual(engine.handleJog(.backward, on: .A, at: 0.02),
+                       [.retriggerCue(deck: .A, direction: .backward)])
+    }
+
+    func testReleaseReturnsToCueAndOpensGate() {
+        let engine = TrackingScratchEngine()
+        _ = engine.setJogTouch(true, on: .B, at: 0)
+        _ = engine.handleJog(.forward, on: .B, at: 0.01)
+        XCTAssertEqual(engine.setJogTouch(false, on: .B, at: 0.2),
+                       [.returnToCue(deck: .B), .setCrossfaderOpen(true)])
     }
 
     func testPatternUsesOppositeDeckBPM() {
         let engine = TrackingScratchEngine()
-        engine.setBPM(60, for: .B)
-        engine.setPattern([false, true], in: 1)
-        engine.selectPattern(1, at: 0)
-        _ = engine.setJogTouch(true, on: .A, at: 10)
-
-        XCTAssertEqual(engine.tick(at: 10), [.setCrossfaderOpen(false)])
-        XCTAssertTrue(engine.tick(at: 10.49).isEmpty)
-        XCTAssertEqual(engine.tick(at: 10.5), [.setCrossfaderOpen(true)])
-    }
-
-    func testDoubleSpeedHalvesStepDuration() {
-        let engine = TrackingScratchEngine()
-        engine.setBPM(60, for: .B)
-        engine.setPattern([false, true], in: 3)
-        engine.setSpeedMultiplier(2)
-        engine.selectPattern(3, at: 0)
-        _ = engine.setJogTouch(true, on: .A, at: 5)
-
-        XCTAssertEqual(engine.tick(at: 5), [.setCrossfaderOpen(false)])
-        XCTAssertEqual(engine.tick(at: 5.25), [.setCrossfaderOpen(true)])
-    }
-
-    func testTouchReleaseStopsPatternAndReturnsFaderOpen() {
-        let engine = TrackingScratchEngine()
-        engine.setPattern([false, false, true, true], in: 2)
+        engine.setBPM(120, for: .B)
         engine.selectPattern(2, at: 0)
-        _ = engine.setJogTouch(true, on: .A, at: 1)
-        _ = engine.tick(at: 1)
-
-        XCTAssertEqual(engine.setJogTouch(false, on: .A, at: 1.1), [
-            .setCrossfaderOpen(true)
-        ])
-        XCTAssertTrue(engine.tick(at: 10).isEmpty)
+        _ = engine.setJogTouch(true, on: .A, at: 0)
+        XCTAssertEqual(engine.tick(at: 0), [.setCrossfaderOpen(true)])
+        XCTAssertTrue(engine.tick(at: 0.124).isEmpty)
+        XCTAssertEqual(engine.tick(at: 0.25), [.setCrossfaderOpen(false)])
     }
 
-    func testInvalidPatternSlotAndSpeedAreIgnored() {
+    func testSelectingSamePatternTogglesItOff() {
         let engine = TrackingScratchEngine()
-        engine.setPattern([false], in: 7)
-        engine.setSpeedMultiplier(3)
-        engine.selectPattern(7, at: 0)
+        engine.selectPattern(3)
+        engine.selectPattern(3)
         _ = engine.setJogTouch(true, on: .A, at: 0)
-        XCTAssertTrue(engine.tick(at: 0).isEmpty)
+        XCTAssertTrue(engine.tick(at: 1).isEmpty)
+    }
+
+    func testHalfAndDoubleSpeedAreLimitedToPatternsThreeToFive() {
+        let engine = TrackingScratchEngine()
+        engine.selectPattern(2)
+        engine.setSpeedMultiplier(2)
+        engine.selectPattern(4)
+        engine.setSpeedMultiplier(2, at: 0)
+        _ = engine.setJogTouch(true, on: .A, at: 0)
+        engine.setBPM(120, for: .B)
+        XCTAssertEqual(engine.tick(at: 0), [.setCrossfaderOpen(true)])
+        XCTAssertEqual(engine.tick(at: 0.0625), [.setCrossfaderOpen(false)])
+    }
+
+    func testStopAlwaysRestoresOpenGate() {
+        let engine = TrackingScratchEngine()
+        XCTAssertEqual(engine.stopAll(), [.setCrossfaderOpen(true), .setCrossfaderOpen(true)])
     }
 }
