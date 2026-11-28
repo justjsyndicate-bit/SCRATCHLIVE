@@ -60,7 +60,7 @@ public enum TrackingScratchAction: Equatable {
     case retriggerCue(deck: TrackingDeck, direction: JogDirection)
     case returnToCue(deck: TrackingDeck)
     /// Abstract gate state for the opposite deck. This is dry-run output only.
-    case setCrossfaderOpen(Bool)
+    case setCrossfaderOpen(deck: TrackingDeck, open: Bool)
 }
 
 /// Deterministic dry-run model. Feed captured jog/touch events and BPM values.
@@ -148,7 +148,7 @@ public final class TrackingScratchEngine {
         state.stepIndex = 0
         state.lastFaderOpen = true
         states[deck] = state
-        return wasActive ? [.returnToCue(deck: deck), .setCrossfaderOpen(true)] : []
+        return wasActive ? [.returnToCue(deck: deck), .setCrossfaderOpen(deck: deck.opposite, open: true)] : []
     }
 
     /// Jog reversal retriggers Cue. First movement starts a scratch but does not
@@ -183,7 +183,7 @@ public final class TrackingScratchEngine {
             while let due = state.nextStepTime, due <= time, iterations < 128 {
                 let open = pattern.steps[state.stepIndex]
                 if state.lastFaderOpen != open {
-                    actions.append(.setCrossfaderOpen(open))
+                    actions.append(.setCrossfaderOpen(deck: deck.opposite, open: open))
                     state.lastFaderOpen = open
                 }
                 state.stepIndex = (state.stepIndex + 1) % pattern.steps.count
