@@ -118,7 +118,7 @@ public final class MIDIController {
             guard let base = buffer.baseAddress else { return nil }
             return MIDIPacketListAdd(
                 &packetList, 1024, first, 0,
-                UInt16(buffer.count), base
+                buffer.count, base
             )
         }
 
