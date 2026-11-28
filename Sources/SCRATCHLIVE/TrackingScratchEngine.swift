@@ -204,13 +204,15 @@ public final class TrackingScratchEngine {
                 continue
             }
             let dueSteps = Int(dueStepsDouble)
-            let latestStepIndex = (state.stepIndex + dueSteps - 1) % pattern.steps.count
+            let stepCount = pattern.steps.count
+            let latestOffset = (dueSteps - 1) % stepCount
+            let latestStepIndex = (state.stepIndex + latestOffset) % stepCount
             let open = pattern.steps[latestStepIndex]
             if state.lastFaderOpen != open {
                 actions.append(.setCrossfaderOpen(deck: deck.opposite, open: open))
                 state.lastFaderOpen = open
             }
-            state.stepIndex = (state.stepIndex + dueSteps) % pattern.steps.count
+            state.stepIndex = (state.stepIndex + (dueSteps % stepCount)) % stepCount
             state.nextStepTime = due + Double(dueSteps) * stepDuration
             states[deck] = state
         }
