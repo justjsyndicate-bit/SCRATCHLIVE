@@ -67,7 +67,9 @@ These are educational starter rhythms represented as open/cut gates, not a compl
 Research references:
 - [Serato DDJ-REV1 Quickstart Guide](https://support.serato.com/hc/en-us/articles/10173701209103-Pioneer-DJ-DDJ-REV1-Quickstart-Guide) — confirms six selectable Tracking Scratch cut patterns, opposite-deck BPM timing, Cue retrigger behavior, and half/double speed for patterns 3–5; does not publish the exact six sequences.
 - [Serato DDJ-REV1 Quickstart Guide Lite](https://support.serato.com/hc/en-us/articles/10317843079823-Pioneer-DJ-DDJ-REV1-Quickstart-Guide-Lite) — independently describes the same core Tracking Scratch behavior.
-- [School of Scratch](https://schoolofscratch.com/) — learning material covering baby, flare, crab and related scratch vocabulary.
-- [Turntablist Transcription Method guide](https://lcme.uwl.ac.uk/media/tmpfvcmu/ttm-guide-may-2021.pdf) — curriculum-based progression of scratch techniques; terminology can vary by teacher and region.
+- [Algoriddim DJ School](https://www.algoriddim.com/djschool?lang=English) — lessons describing chirp, transformer and flare technique concepts.
+- [DJ Cavon — Scratching 101](https://djcavon.com/scratching-101/) — definitions of baby, chirp, transformer, flare, crab and orbit scratches.
+- [Turntablist Transcription Method](https://www.ttm-dj.com/TTMv1.1_Eng.pdf) — notation for click-based flare and crab techniques.
+- [School of Scratch](https://schoolofscratch.com/) — structured lessons from baby scratch through flare and crab.
 
 Do not label these six starter rhythms as exact Pioneer pad 1–6 patterns. The official public guide does not disclose their timing tables.
