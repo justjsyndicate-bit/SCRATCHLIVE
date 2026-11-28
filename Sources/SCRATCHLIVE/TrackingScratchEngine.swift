@@ -42,7 +42,7 @@ public enum ScratchPatternLibrary {
         .init(slot: 2, name: "Transformer", technique: .transformer,
               steps: [true,true,false,false,true,true,false,false,true,true,false,false,true,true,false,false]),
         .init(slot: 3, name: "Chirp", technique: .chirp,
-              steps: [true,false,true,true,true,false,true,true,true,false,true,true,true,false,true,true]),
+              steps: [true,true,true,false,true,true,true,false,true,true,true,false,true,true,true,false]),
         .init(slot: 4, name: "1-Click Flare", technique: .flareOneClick,
               steps: [true,false,true,true,true,false,true,true,true,false,true,true,true,false,true,true]),
         .init(slot: 5, name: "2-Click Flare", technique: .flareTwoClick,
