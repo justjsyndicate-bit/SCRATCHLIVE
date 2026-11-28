@@ -93,13 +93,26 @@ public enum MIDIEventClassifier {
         guard bytes.count >= 2 else { return "SYSTEM / SHORT MIDI MESSAGE" }
 
         let data1 = bytes[1]
+        let value = bytes.count >= 3 ? bytes[2] : nil
+
+        // The user's hardware test established these relative encoder values:
+        // 0x01 = forward, 0x7F = backward.
+        if status == 0xB1 && data1 == 0x09 {
+            if value == 0x01 { return "DECK A JOG FORWARD" }
+            if value == 0x7F { return "DECK A JOG BACKWARD" }
+            return "DECK A JOG (OTHER VALUE)"
+        }
+        if status == 0xB2 && data1 == 0x09 {
+            if value == 0x01 { return "DECK B JOG FORWARD" }
+            if value == 0x7F { return "DECK B JOG BACKWARD" }
+            return "DECK B JOG (OTHER VALUE)"
+        }
+
         switch (status, data1) {
         case (0xB0, 0x20): return "CONFIRMED CROSSFADER SIGNAL (CH 1 / CC 32)"
         case (0xB0, 0x00): return "DIAGNOSTIC CC 0 (CH 1)"
-        case (0xB1, 0x09): return "CANDIDATE DECK A JOG"
         case (0xB1, 0x0A): return "CANDIDATE DECK A SCRATCH"
         case (0x91, 0x08): return "CANDIDATE DECK A JOG TOUCH"
-        case (0xB2, 0x09): return "CANDIDATE DECK B JOG"
         case (0xB2, 0x0A): return "CANDIDATE DECK B SCRATCH"
         case (0x92, 0x08): return "CANDIDATE DECK B JOG TOUCH"
         default: return "OTHER MIDI"
