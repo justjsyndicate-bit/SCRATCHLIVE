@@ -51,8 +51,8 @@ final class TrackingScratchEngineTests: XCTestCase {
         engine.setSpeedMultiplier(2, at: 0)
         _ = engine.setJogTouch(true, on: .A, at: 0)
         engine.setBPM(120, for: .B)
-        XCTAssertEqual(engine.tick(at: 0), [.setCrossfaderOpen(true)])
-        XCTAssertEqual(engine.tick(at: 0.0625), [.setCrossfaderOpen(false)])
+        XCTAssertEqual(engine.tick(at: 0), [.setCrossfaderOpen(deck: .B, open: true)])
+        XCTAssertEqual(engine.tick(at: 0.0625), [.setCrossfaderOpen(deck: .B, open: false)])
     }
 
     func testStopAlwaysRestoresOpenGate() {
