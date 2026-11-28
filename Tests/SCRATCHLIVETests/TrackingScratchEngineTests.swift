@@ -30,6 +30,7 @@ final class TrackingScratchEngineTests: XCTestCase {
         engine.setBPM(120, for: .B)
         engine.selectPattern(2, at: 0)
         _ = engine.setJogTouch(true, on: .A, at: 0)
+        _ = engine.handleJog(.forward, on: .A, at: 0)
         XCTAssertEqual(engine.tick(at: 0), [.setCrossfaderOpen(deck: .B, open: true)])
         XCTAssertTrue(engine.tick(at: 0.124).isEmpty)
         XCTAssertEqual(engine.tick(at: 0.25), [.setCrossfaderOpen(deck: .B, open: false)])
