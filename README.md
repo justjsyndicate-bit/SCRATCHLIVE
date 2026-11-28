@@ -18,7 +18,7 @@ The companion can enumerate Core MIDI sources/destinations, monitor incoming MID
 
 ## Build
 
-Install Xcode Command Line Tools, then:
+Install full Xcode (not only Command Line Tools), select it with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`, then:
 
 ```sh
 swift build -c release
