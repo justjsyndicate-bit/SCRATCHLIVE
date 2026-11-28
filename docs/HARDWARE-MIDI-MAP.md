@@ -1,0 +1,49 @@
+# Inpulse 300 MK2 MIDI map — SCRATCHLIVE
+
+This map combines the user's captured MK2 MIDI logs with the published Hercules DJControl Inpulse 300 MIDI command reference. The official reference is for the original Inpulse 300; the user's physical MK2 captures independently confirm the jog and touch bytes listed below. Treat other controls as unverified until captured on the MK2.
+
+Reference: [Hercules DJControl Inpulse 300 MIDI Commands v1.2 (PDF)](https://ts.hercules.com/download/sound/manuals/DJC_Inpulse300/DJControlInpulse300_MIDI_Commands_V_1_2.pdf)
+
+## Confirmed from the user's MK2 captures
+
+| Control | MIDI bytes | Meaning |
+| --- | --- | --- |
+| Deck A jog | `B1 09 01` | Forward |
+| Deck A jog | `B1 09 7F` | Backward |
+| Deck B jog | `B2 09 01` | Forward |
+| Deck B jog | `B2 09 7F` | Backward |
+| Deck A scratch jog | `B1 0A 01` | Forward |
+| Deck A scratch jog | `B1 0A 7F` | Backward |
+| Deck B scratch jog | `B2 0A 01` | Forward |
+| Deck B scratch jog | `B2 0A 7F` | Backward |
+| Deck A jog touch | `91 08 7F` | Pressed |
+| Deck A jog touch | `91 08 00` | Released |
+| Deck B jog touch | `92 08 7F` | Pressed |
+| Deck B jog touch | `92 08 00` | Released |
+
+The official chart identifies `B1 09` / `B2 09` as JOG_A / JOG_B, `B1 0A` / `B2 0A` as JOG_SCRATCH_A / JOG_SCRATCH_B, and `91 08` / `92 08` as JOG_TOUCH_A / JOG_TOUCH_B. It defines jog touch as `7F` pressed and `00` released. The user's captures confirm the direction values used by this project.
+
+## Crossfader
+
+The user's crossfader test captured these two messages in parallel:
+
+| MIDI bytes | Official reference name | Meaning |
+| --- | --- | --- |
+| `B0 00 value` | XFADER | Main 7-bit crossfader position |
+| `B0 20 value` | XFADER_LSB | Least-significant byte of associated data |
+
+The official chart labels CC 0 as XFADER and CC 32 as XFADER_LSB. Do not interpret CC 32 as an unrelated second crossfader control. SCRATCHLIVE currently classifies both for diagnostics. The observed CC 0 sweep spans 0–127.
+
+## Direction encoding
+
+The official chart describes jog increments as:
+- `01–3F`: clockwise, slow to fast
+- `40–7F`: counterclockwise, slow to fast
+
+The user's specific test labels `01` as forward and `7F` as backward. Intermediate values are directional/velocity data, not a binary direction switch.
+
+## Not yet implemented
+
+This map is input identification only. It does not yet implement Cue retriggering, BPM-locked scratch timing, or automatic crossfader cut patterns. Serato's DDJ-REV1 guide says Tracking Scratch uses the opposite deck's BPM, triggers Cue points while moving the jog, and offers six crossfader patterns; it does not publish the exact six pattern timing sequences. We must not claim exact REV1 parity from this MIDI map alone.
+
+Serato reference: [Pioneer DJ DDJ-REV1 Quickstart Guide](https://support.serato.com/hc/en-us/articles/10173701209103-Pioneer-DJ-DDJ-REV1-Quickstart-Guide).
