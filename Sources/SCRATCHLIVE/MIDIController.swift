@@ -6,14 +6,22 @@ public final class MIDIController {
     private var client = MIDIClientRef()
     private var inputPort = MIDIPortRef()
     private var outputPort = MIDIPortRef()
-    private var connectedSources = Set<Int>()
+    private var connectedEndpoints = Set<MIDIUniqueID>()
     private var iacDestination: MIDIEndpointRef = 0
 
     public init() {}
 
     public func start() throws {
         let clientStatus = MIDIClientCreate(
-            "SCRATCHLIVE" as CFString, nil, nil, &client
+            "SCRATCHLIVE" as CFString,
+            { notification, refCon in
+                guard let refCon else { return }
+                let controller = Unmanaged<MIDIController>
+                    .fromOpaque(refCon).takeUnretainedValue()
+                controller.handle(notification: notification.pointee)
+            },
+            Unmanaged.passUnretained(self).toOpaque(),
+            &client
         )
         guard clientStatus == noErr else {
             throw MIDIError.coreMIDI("MIDIClientCreate", clientStatus)
@@ -51,42 +59,62 @@ public final class MIDIController {
         enumerateEndpoints()
     }
 
+    private func handle(notification: MIDINotification) {
+        switch notification.messageID {
+        case .msgSetupChanged, .msgObjectAdded, .msgObjectRemoved:
+            print("\\n[MIDI] Device configuration changed; refreshing endpoints.")
+            enumerateEndpoints()
+        default:
+            break
+        }
+    }
+
     public func enumerateEndpoints() {
-        print("\n--- MIDI SOURCES ---")
+        print("\\n--- MIDI SOURCES ---")
         let sourceCount = MIDIGetNumberOfSources()
+        var currentEndpointIDs = Set<MIDIUniqueID>()
+
         if sourceCount == 0 { print("(none)") }
 
         for index in 0..<sourceCount {
             let endpoint = MIDIGetSource(index)
+            let endpointID = Self.uniqueID(of: endpoint)
+            currentEndpointIDs.insert(endpointID)
             let name = Self.name(of: endpoint)
             print("[SOURCE \(index)] \(name)")
-            let status = MIDIPortConnectSource(inputPort, endpoint, nil)
-            if status == noErr {
-                connectedSources.insert(Int(index))
-            } else {
-                print("  Connection failed: \(status)")
+
+            if endpointID != 0 && !connectedEndpoints.contains(endpointID) {
+                let status = MIDIPortConnectSource(inputPort, endpoint, nil)
+                if status == noErr {
+                    connectedEndpoints.insert(endpointID)
+                } else {
+                    print("  Connection failed: \(status)")
+                }
             }
         }
+        connectedEndpoints.formIntersection(currentEndpointIDs)
 
-        print("\n--- MIDI DESTINATIONS ---")
+        print("\\n--- MIDI DESTINATIONS ---")
         let destinationCount = MIDIGetNumberOfDestinations()
+        var discoveredIAC: MIDIEndpointRef = 0
         if destinationCount == 0 { print("(none)") }
 
         for index in 0..<destinationCount {
             let endpoint = MIDIGetDestination(index)
             let name = Self.name(of: endpoint)
             print("[DESTINATION \(index)] \(name)")
-            if iacDestination == 0 &&
+            if discoveredIAC == 0 &&
                 (name.localizedCaseInsensitiveContains("IAC") ||
                  name.localizedCaseInsensitiveContains("Bus 1")) {
-                iacDestination = endpoint
+                discoveredIAC = endpoint
             }
         }
 
+        iacDestination = discoveredIAC
         if iacDestination == 0 {
-            print("\nIAC destination not detected. Enable IAC Driver in Audio MIDI Setup.")
+            print("\\nIAC destination not detected. Enable IAC Driver in Audio MIDI Setup.")
         } else {
-            print("\nIAC destination selected: \(Self.name(of: iacDestination))")
+            print("\\nIAC destination selected: \(Self.name(of: iacDestination))")
         }
     }
 
@@ -129,6 +157,14 @@ public final class MIDIController {
             throw MIDIError.coreMIDI("MIDISend", status)
         }
         print("[MIDI OUT] \(MIDIEventClassifier.hex(bytes))")
+    }
+
+    private static func uniqueID(of endpoint: MIDIObjectRef) -> MIDIUniqueID {
+        var value: Int32 = 0
+        let status = MIDIObjectGetIntegerProperty(
+            endpoint, kMIDIPropertyUniqueID, &value
+        )
+        return status == noErr ? value : 0
     }
 
     private static func name(of endpoint: MIDIObjectRef) -> String {
