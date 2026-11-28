@@ -22,7 +22,7 @@ final class TrackingScratchEngineTests: XCTestCase {
         _ = engine.setJogTouch(true, on: .B, at: 0)
         _ = engine.handleJog(.forward, on: .B, at: 0.01)
         XCTAssertEqual(engine.setJogTouch(false, on: .B, at: 0.2),
-                       [.returnToCue(deck: .B), .setCrossfaderOpen(true)])
+                       [.returnToCue(deck: .B), .setCrossfaderOpen(deck: .A, open: true)])
     }
 
     func testPatternUsesOppositeDeckBPM() {
@@ -32,7 +32,7 @@ final class TrackingScratchEngineTests: XCTestCase {
         _ = engine.setJogTouch(true, on: .A, at: 0)
         XCTAssertEqual(engine.tick(at: 0), [.setCrossfaderOpen(true)])
         XCTAssertTrue(engine.tick(at: 0.124).isEmpty)
-        XCTAssertEqual(engine.tick(at: 0.25), [.setCrossfaderOpen(false)])
+        XCTAssertEqual(engine.tick(at: 0.25), [.setCrossfaderOpen(deck: .B, open: false)])
     }
 
     func testSelectingSamePatternTogglesItOff() {
@@ -57,6 +57,6 @@ final class TrackingScratchEngineTests: XCTestCase {
 
     func testStopAlwaysRestoresOpenGate() {
         let engine = TrackingScratchEngine()
-        XCTAssertEqual(engine.stopAll(), [.setCrossfaderOpen(true), .setCrossfaderOpen(true)])
+        XCTAssertEqual(engine.stopAll(), [.setCrossfaderOpen(deck: .B, open: true), .setCrossfaderOpen(deck: .A, open: true)])
     }
 }
