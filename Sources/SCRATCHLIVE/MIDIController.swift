@@ -48,6 +48,7 @@ public final class MIDIController {
                         for message in messages {
                             let label = MIDIEventClassifier.classify(message)
                             print("[MIDI IN] \(label): \(MIDIEventClassifier.hex(message))")
+                            processTrackingMessage(message)
                         }
                     }
                 }
