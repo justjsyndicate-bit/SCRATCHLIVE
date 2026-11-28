@@ -9,6 +9,8 @@ public final class MIDIController {
     private var connectedEndpoints = Set<MIDIUniqueID>()
     private var iacDestination: MIDIEndpointRef = 0
     private let trackingEngine = TrackingScratchEngine()
+    private let trackingQueue = DispatchQueue(label: "online.crateprep.scratchlive.tracking")
+    private var trackingTimer: DispatchSourceTimer?
     private var trackingDryRunEnabled = false
 
     public init() {}
@@ -48,7 +50,9 @@ public final class MIDIController {
                         for message in messages {
                             let label = MIDIEventClassifier.classify(message)
                             print("[MIDI IN] \(label): \(MIDIEventClassifier.hex(message))")
-                            self?.processTrackingMessage(message)
+                            self?.trackingQueue.async { [weak self] in
+                                self?.processTrackingMessage(message)
+                            }
                         }
                     }
                 }
@@ -129,21 +133,39 @@ public final class MIDIController {
     }
 
 
-    /// Enables local simulation only. Actions are printed and never sent to IAC.
+    /// Enables local simulation only. Pattern timing is advanced by a continuous
+    /// monotonic timer; actions are printed and never sent to IAC.
     public func enableTrackingDryRun(patternSlot: Int, bpmA: Double, bpmB: Double) {
         guard ScratchPatternLibrary.pattern(for: patternSlot) != nil,
+              bpmA.isFinite, bpmB.isFinite,
               (40.0...300.0).contains(bpmA), (40.0...300.0).contains(bpmB) else {
             print("[TRACKING] Invalid pattern or BPM. Dry-run remains disabled.")
             return
         }
-        trackingEngine.setBPM(bpmA, for: .A)
-        trackingEngine.setBPM(bpmB, for: .B)
-        trackingEngine.selectPattern(patternSlot)
-        trackingDryRunEnabled = true
+        trackingQueue.sync {
+            trackingEngine.setBPM(bpmA, for: .A)
+            trackingEngine.setBPM(bpmB, for: .B)
+            trackingEngine.selectPattern(patternSlot, at: ProcessInfo.processInfo.systemUptime)
+            trackingDryRunEnabled = true
+            startTrackingTimerIfNeeded()
+        }
         let name = ScratchPatternLibrary.pattern(for: patternSlot)?.name ?? "Unknown"
         print("[TRACKING DRY-RUN] Pattern \(patternSlot): \(name)")
         print("[TRACKING DRY-RUN] Deck A BPM: \(bpmA), Deck B BPM: \(bpmB)")
-        print("[TRACKING DRY-RUN] Simulated Cue/fader actions only; no MIDI output.")
+        print("[TRACKING DRY-RUN] Continuous 2 ms scheduler enabled; simulated actions only.")
+        print("[TRACKING DRY-RUN] No MIDI output is generated.")
+    }
+
+    private func startTrackingTimerIfNeeded() {
+        guard trackingTimer == nil else { return }
+        let timer = DispatchSource.makeTimerSource(queue: trackingQueue)
+        timer.schedule(deadline: .now(), repeating: .milliseconds(2), leeway: .microseconds(500))
+        timer.setEventHandler { [weak self] in
+            guard let self, self.trackingDryRunEnabled else { return }
+            self.emitTrackingActions(self.trackingEngine.tick(at: ProcessInfo.processInfo.systemUptime))
+        }
+        trackingTimer = timer
+        timer.resume()
     }
 
     private func processTrackingMessage(_ bytes: [UInt8]) {
@@ -153,23 +175,23 @@ public final class MIDIController {
         let value = bytes[2]
         let now = ProcessInfo.processInfo.systemUptime
         var actions: [TrackingScratchAction] = []
-
         if status == 0x91 && control == 0x08 {
             actions = trackingEngine.setJogTouch(value == 0x7F, on: .A, at: now)
         } else if status == 0x92 && control == 0x08 {
             actions = trackingEngine.setJogTouch(value == 0x7F, on: .B, at: now)
         } else if (status == 0xB1 || status == 0xB2) && control == 0x0A {
             let deck: TrackingDeck = status == 0xB1 ? .A : .B
+            // Only the exact direction values captured on this controller are trusted.
             let direction: JogDirection?
-            if (0x01...0x3F).contains(value) { direction = .forward }
-            else if (0x40...0x7F).contains(value) { direction = .backward }
+            if value == 0x01 { direction = .forward }
+            else if value == 0x7F { direction = .backward }
             else { direction = nil }
-            if let direction {
-                actions = trackingEngine.handleJog(direction, on: deck, at: now)
-                actions += trackingEngine.tick(at: now)
-            }
+            if let direction { actions = trackingEngine.handleJog(direction, on: deck, at: now) }
         }
+        emitTrackingActions(actions)
+    }
 
+    private func emitTrackingActions(_ actions: [TrackingScratchAction]) {
         for action in actions {
             switch action {
             case let .retriggerCue(deck, direction):
@@ -181,7 +203,6 @@ public final class MIDIController {
             }
         }
     }
-
     public func sendNote(channel: UInt8, note: UInt8, velocity: UInt8) throws {
         try send([
             0x90 | (channel & 0x0F),
