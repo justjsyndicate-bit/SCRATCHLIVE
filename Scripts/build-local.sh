@@ -14,6 +14,7 @@ swiftc \
   -framework CoreFoundation \
   -framework CoreMIDI \
   Sources/SCRATCHLIVE/MIDIEventClassifier.swift \
+  Sources/SCRATCHLIVE/TrackingScratchEngine.swift \
   Sources/SCRATCHLIVE/MIDIController.swift \
   Sources/SCRATCHLIVE/main.swift \
   -o build/scratchlive
