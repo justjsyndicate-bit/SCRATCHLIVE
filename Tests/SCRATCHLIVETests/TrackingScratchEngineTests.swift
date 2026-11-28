@@ -61,4 +61,36 @@ final class TrackingScratchEngineTests: XCTestCase {
         let engine = TrackingScratchEngine()
         XCTAssertEqual(engine.stopAll(), [.setCrossfaderOpen(deck: .B, open: true), .setCrossfaderOpen(deck: .A, open: true)])
     }
+
+    func testPatternClockAdvancesAtExpectedInterval() {
+        let engine = TrackingScratchEngine()
+        engine.setBPM(120, for: .B)
+        engine.selectPattern(2, at: 10.0)
+        _ = engine.setJogTouch(true, on: .A, at: 10.0)
+        _ = engine.handleJog(.forward, on: .A, at: 10.0)
+        XCTAssertEqual(engine.tick(at: 10.0), [.setCrossfaderOpen(deck: .B, open: true)])
+        // 120 BPM / quarter-beat subdivision = 125 ms per step.
+        XCTAssertEqual(engine.tick(at: 10.125), [.setCrossfaderOpen(deck: .B, open: true)])
+    }
+
+    func testReleaseStopsPatternAndRestoresOpenGate() {
+        let engine = TrackingScratchEngine()
+        engine.setBPM(120, for: .B)
+        engine.selectPattern(2, at: 0)
+        _ = engine.setJogTouch(true, on: .A, at: 0)
+        _ = engine.handleJog(.forward, on: .A, at: 0)
+        _ = engine.tick(at: 0)
+        XCTAssertEqual(engine.setJogTouch(false, on: .A, at: 0.05),
+                       [.returnToCue(deck: .A), .setCrossfaderOpen(deck: .B, open: true)])
+        XCTAssertTrue(engine.tick(at: 1.0).isEmpty)
+    }
+
+    func testMissingOppositeDeckBPMProducesNoPatternActions() {
+        let engine = TrackingScratchEngine()
+        engine.selectPattern(4, at: 0)
+        _ = engine.setJogTouch(true, on: .A, at: 0)
+        _ = engine.handleJog(.forward, on: .A, at: 0)
+        XCTAssertTrue(engine.tick(at: 5).isEmpty)
+    }
+
 }
