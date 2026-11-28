@@ -17,7 +17,7 @@ Target: 2017 Intel MacBook 12-inch, 8 GB RAM, macOS Ventura 13.7.x, Serato DJ Pr
 
 ## B — Build and unit tests
 1. Run bash Scripts/build-local.sh on the target Mac.
-2. Run the supported test command (normally swift test when the local SDK is available).
+2. Run `swift test` using full Xcode (the Command Line Tools-only setup on the target Mac currently cannot resolve PlatformPath).
 3. Record compiler/test output and commit SHA.
 4. Do not mark tests passed unless the complete suite exits successfully.
 
@@ -30,14 +30,18 @@ Target: 2017 Intel MacBook 12-inch, 8 GB RAM, macOS Ventura 13.7.x, Serato DJ Pr
 6. Test slots 1–6. Slots 3–5 support half/double speed in the engine model; the current CLI exposes normal speed only.
 7. Expected step interval: 60 / oppositeDeckBPM / 4 / speedMultiplier seconds.
 8. Let each pattern run for at least 60 seconds; inspect for catch-up bursts, drift, stuck CUT state or CPU/audio issues.
-9. Confirm no [MIDI OUT] lines appear.
+9. Confirm no [MIDI OUT] lines appear. Duplicate touch-down packets must not reset the clock, and a late scheduler wake must not replay stale OPEN/CUT states as a burst.
 
 ## D — IAC loopback only
 1. Open Audio MIDI Setup → Window → Show MIDI Studio.
 2. Enable IAC Driver and confirm Bus 1 is online.
 3. Send a deliberate test Note/CC only when Serato is closed or the receiving target is harmless.
-4. Verify the event in a MIDI monitor before assigning it in Serato.
-5. Never map unknown CCs to master output or an active crossfader during performance.
+4. With Serato closed, verify a note-on and note-off pair using:
+   `./build/scratchlive --send-note 0 60 100`
+   `./build/scratchlive --send-note 0 60 0`
+   These commands send to the selected IAC destination only when explicitly invoked.
+5. Verify the event in a MIDI monitor before assigning it in Serato.
+6. Never map unknown CCs to master output or an active crossfader during performance.
 
 ## E — Serato mapping (manual, not automatic)
 1. Confirm Serato sees the IAC port.
