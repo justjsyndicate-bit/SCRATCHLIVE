@@ -119,12 +119,12 @@ public enum MIDIEventClassifier {
         }
 
         switch (status, data1) {
-        case (0xB0, 0x20): return "CONFIRMED CROSSFADER SIGNAL (CH 1 / CC 32)"
-        case (0xB0, 0x00): return "DIAGNOSTIC CC 0 (CH 1)"
+        case (0xB0, 0x00): return "CROSSFADER MSB (XFADER / CC 0)"
+        case (0xB0, 0x20): return "CROSSFADER LSB (XFADER_LSB / CC 32)"
         case (0x91, 0x08):
-            return value == 0 ? "DECK A JOG TOUCH RELEASE (NOTE-OFF)" : "DECK A JOG TOUCH EVENT"
+            return value == 0x7F ? "DECK A JOG TOUCH PRESSED" : value == 0 ? "DECK A JOG TOUCH RELEASED" : "DECK A JOG TOUCH (OTHER VALUE)"
         case (0x92, 0x08):
-            return value == 0 ? "DECK B JOG TOUCH RELEASE (NOTE-OFF)" : "DECK B JOG TOUCH EVENT"
+            return value == 0x7F ? "DECK B JOG TOUCH PRESSED" : value == 0 ? "DECK B JOG TOUCH RELEASED" : "DECK B JOG TOUCH (OTHER VALUE)"
         default: return "OTHER MIDI"
         }
     }
