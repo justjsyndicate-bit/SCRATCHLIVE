@@ -43,7 +43,10 @@ do {
     } else if args.count == 4 && args[0] == "--dry-run",
               let pattern = Int(args[1]),
               let bpmA = Double(args[2]),
-              let bpmB = Double(args[3]) {
+              let bpmB = Double(args[3]),
+              (1...6).contains(pattern),
+              (40.0...300.0).contains(bpmA),
+              (40.0...300.0).contains(bpmB) {
         controller.enableTrackingDryRun(patternSlot: pattern, bpmA: bpmA, bpmB: bpmB)
         print("[TRACKING DRY-RUN] Monitoring controller input. Press Ctrl+C to quit.")
         RunLoop.main.run()
