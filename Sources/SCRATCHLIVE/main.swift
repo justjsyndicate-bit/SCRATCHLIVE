@@ -8,10 +8,11 @@ func usage() {
       scratchlive
       scratchlive --send-note CHANNEL NOTE VELOCITY
       scratchlive --send-cc CHANNEL CC VALUE
+      scratchlive --dry-run PATTERN DECK_A_BPM DECK_B_BPM
 
     Channels are zero-based (0...15); MIDI data values are 0...127.
     Output is sent only to a detected IAC destination.
-    No MIDI is transmitted automatically.
+    No MIDI is transmitted automatically. --dry-run prints simulated actions only.
     """)
 }
 
@@ -39,6 +40,13 @@ do {
               let cc = parseByte(args[2], range: 0...127),
               let value = parseByte(args[3], range: 0...127) {
         try controller.sendCC(channel: channel, controller: cc, value: value)
+    } else if args.count == 4 && args[0] == "--dry-run",
+              let pattern = Int(args[1]),
+              let bpmA = Double(args[2]),
+              let bpmB = Double(args[3]) {
+        controller.enableTrackingDryRun(patternSlot: pattern, bpmA: bpmA, bpmB: bpmB)
+        print("[TRACKING DRY-RUN] Monitoring controller input. Press Ctrl+C to quit.")
+        RunLoop.main.run()
     } else {
         usage()
         exit(EXIT_FAILURE)
