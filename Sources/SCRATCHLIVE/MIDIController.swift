@@ -114,7 +114,7 @@ public final class MIDIController {
         var packetList = MIDIPacketList()
         let first = MIDIPacketListInit(&packetList)
 
-        let result = bytes.withUnsafeBufferPointer { buffer -> MIDIPacket? in
+        let result = bytes.withUnsafeBufferPointer { buffer -> UnsafeMutablePointer<MIDIPacket>? in
             guard let base = buffer.baseAddress else { return nil }
             return MIDIPacketListAdd(
                 &packetList, 1024, first, 0,
