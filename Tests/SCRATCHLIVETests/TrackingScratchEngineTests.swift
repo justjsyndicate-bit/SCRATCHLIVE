@@ -70,7 +70,8 @@ final class TrackingScratchEngineTests: XCTestCase {
         _ = engine.handleJog(.forward, on: .A, at: 10.0)
         XCTAssertEqual(engine.tick(at: 10.0), [.setCrossfaderOpen(deck: .B, open: true)])
         // 120 BPM / quarter-beat subdivision = 125 ms per step.
-        XCTAssertEqual(engine.tick(at: 10.125), [.setCrossfaderOpen(deck: .B, open: true)])
+        XCTAssertTrue(engine.tick(at: 10.125).isEmpty)
+        XCTAssertEqual(engine.tick(at: 10.25), [.setCrossfaderOpen(deck: .B, open: false)])
     }
 
     func testReleaseStopsPatternAndRestoresOpenGate() {
