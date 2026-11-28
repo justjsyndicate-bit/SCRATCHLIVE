@@ -33,12 +33,6 @@
 - [ ] Obtain both deck BPMs from a documented, reliable source.
 - [ ] Validate timing/latency on the physical controller and Serato session.
 
-- Implement configurable jog-triggered Cue retriggering.
-- Implement selectable cut-pattern timing.
-- Implement deck-aware behavior and robust touch/release state.
-- Synchronize to the opposite deck only after a reliable BPM source is established.
-- Add guardrails to prevent stuck notes, stuck faders, and duplicate events.
-
 ## Phase 5 — Product integration
 - Add a small status/menu-bar UI.
 - Add opt-in automatic launch.
