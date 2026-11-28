@@ -51,7 +51,7 @@ Do not map an unverified CC to the master output or a live crossfader during per
 - Verified Inpulse jog, scratch, jog-touch, and crossfader labels
 - IAC MIDI Note and CC test output (manual only; no automatic output on startup)
 - Per-deck Tracking Scratch dry-run engine with six editable starter patterns
-- CLI dry-run input path for verified jog/touch messages and manually supplied BPM
+- CLI dry-run input path with a continuous 2 ms monotonic scheduler for verified jog/touch messages and manually supplied BPM
 - Unit tests for MIDI classification and Tracking Scratch engine behavior
 
 See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md) for the current byte map and confidence notes.
@@ -66,7 +66,7 @@ Run an opt-in simulation (replace BPM values with the current Serato deck BPMs):
 ./build/scratchlive --dry-run 4 120 126
 ```
 
-The program prints hypothetical Cue/fader actions only. It does **not** transmit MIDI, move Serato's crossfader, trigger Serato Cue points, or read BPM from Serato. Pattern steps are original educational approximations, not Pioneer/Serato's unpublished six REV1 pattern definitions. See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md).
+The program advances pattern steps on a continuous 2 ms monotonic timer and prints hypothetical Cue/fader actions only. It does **not** transmit MIDI, move Serato's crossfader, trigger Serato Cue points, or read BPM from Serato. Pattern steps are original educational approximations, not Pioneer/Serato's unpublished six REV1 pattern definitions. See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md).
 
 ## Not yet implemented / requires real hardware validation
 
@@ -84,3 +84,8 @@ The public Serato MIDI mapping interface does not provide arbitrary virtual-plat
 SCRATCHLIVE does not access music files, network services, Serato databases, or hardware firmware. It logs MIDI data locally to the terminal only. It does not send MIDI automatically on startup.
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/VALIDATION.md](docs/VALIDATION.md).
+
+
+## Development roadmap and validation
+
+See docs/ROADMAP.md for implementation phases and docs/VALIDATION.md for the target-Mac test procedure. The next gate is successful full tests plus 60-second scheduler timing validation on both decks. Live MIDI execution remains blocked until Serato mappings and a reliable BPM source are verified.
