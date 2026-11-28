@@ -26,6 +26,9 @@ jobs:
           swift --version
           xcodebuild -version
 
+      - name: Run standalone engine smoke tests
+        run: bash Scripts/test-engine.sh
+
       - name: Run complete unit test suite
         run: swift test
 
