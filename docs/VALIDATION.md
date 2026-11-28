@@ -17,7 +17,7 @@ Target: 2017 Intel MacBook 12-inch, 8 GB RAM, macOS Ventura 13.7.x, Serato DJ Pr
 
 ## B — Build and unit tests
 1. Run bash Scripts/build-local.sh on the target Mac.
-2. Run `swift test` using full Xcode (the Command Line Tools-only setup on the target Mac currently cannot resolve PlatformPath).
+2. Run `bash Scripts/test-engine.sh` for the standalone Foundation-only engine checks (works with the existing Command Line Tools toolchain). 3. Run `swift test` using full Xcode (the Command Line Tools-only setup on the target Mac currently cannot resolve PlatformPath).
 3. Record compiler/test output and commit SHA.
 4. Do not mark tests passed unless the complete suite exits successfully.
 
