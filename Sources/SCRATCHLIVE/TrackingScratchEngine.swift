@@ -1,6 +1,6 @@
 import Foundation
 
-public enum TrackingDeck: Equatable {
+public enum TrackingDeck: Hashable {
     case A
     case B
     public var opposite: TrackingDeck { self == .A ? .B : .A }
