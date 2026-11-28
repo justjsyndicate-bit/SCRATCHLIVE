@@ -54,6 +54,18 @@ Do not map an unverified CC to the master output or a live crossfader during per
 
 See [docs/HARDWARE-MIDI-MAP.md](docs/HARDWARE-MIDI-MAP.md) for the current byte map and confidence notes.
 
+## Tracking Scratch dry-run (implemented)
+
+The pure Swift engine now includes six editable 16-step starter gate patterns inspired by common scratch techniques: Baby/Open, Transformer, Chirp, 1-Click Flare, 2-Click Flare, and Crab Roll. It tracks both decks independently, retriggers a Cue action on jog-direction reversal, returns to Cue and restores an open gate on platter release, and schedules gate steps using the explicitly supplied opposite-deck BPM.
+
+Run an opt-in simulation (replace BPM values with the current Serato deck BPMs):
+
+```sh
+./build/scratchlive --dry-run 4 120 126
+```
+
+The program prints hypothetical Cue/fader actions only. It does **not** transmit MIDI, move Serato's crossfader, trigger Serato Cue points, or read BPM from Serato. Pattern steps are original educational approximations, not Pioneer/Serato's unpublished six REV1 pattern definitions. See [docs/SCRATCH-PATTERNS.md](docs/SCRATCH-PATTERNS.md).
+
 ## Not yet implemented / requires real hardware validation
 
 - Automatic Cue retriggering and automatic cut-pattern playback (not implemented yet)
