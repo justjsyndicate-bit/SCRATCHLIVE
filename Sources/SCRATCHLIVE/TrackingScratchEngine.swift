@@ -6,7 +6,7 @@ public enum TrackingDeck: Equatable {
     public var opposite: TrackingDeck { self == .A ? .B : .A }
 }
 
-public enum JogDirection {
+public enum JogDirection: Equatable {
     case forward
     case backward
 }
