@@ -199,7 +199,7 @@ public final class TrackingScratchEngine {
         var state = states[deck] ?? DeckState()
         state = DeckState()
         states[deck] = state
-        return [.setCrossfaderOpen(true)]
+        return [.setCrossfaderOpen(deck: deck.opposite, open: true)]
     }
 
     public func stopAll() -> [TrackingScratchAction] {
