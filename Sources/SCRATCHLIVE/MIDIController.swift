@@ -39,8 +39,15 @@ public final class MIDIController {
                     Array($0.prefix(length))
                 }
                 if !bytes.isEmpty {
-                    let label = MIDIEventClassifier.classify(bytes)
-                    print("[MIDI IN] \(label): \(MIDIEventClassifier.hex(bytes))")
+                    let messages = MIDIEventClassifier.messages(in: bytes)
+                    if messages.isEmpty {
+                        print("[MIDI IN] UNPARSED: \(MIDIEventClassifier.hex(bytes))")
+                    } else {
+                        for message in messages {
+                            let label = MIDIEventClassifier.classify(message)
+                            print("[MIDI IN] \(label): \(MIDIEventClassifier.hex(message))")
+                        }
+                    }
                 }
                 packet = MIDIPacketNext(&packet).pointee
             }
