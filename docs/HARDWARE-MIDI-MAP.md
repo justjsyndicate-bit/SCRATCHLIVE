@@ -44,7 +44,7 @@ The user's specific test labels `01` as forward and `7F` as backward. Intermedia
 
 ## Not yet implemented
 
-This map is input identification only. It does not yet implement Cue retriggering, BPM-locked scratch timing, or automatic crossfader cut patterns. Serato's DDJ-REV1 guide says Tracking Scratch uses the opposite deck's BPM, triggers Cue points while moving the jog, and offers six crossfader patterns; it does not publish the exact six pattern timing sequences. We must not claim exact REV1 parity from this MIDI map alone.
+The hardware map remains input identification. SCRATCHLIVE now has a separate pure Swift dry-run engine for Cue-return and rhythmic cut-gate actions using explicitly supplied BPM values. It does not yet send those actions to Serato. Serato's DDJ-REV1 guide says Tracking Scratch uses the opposite deck's BPM and offers six crossfader patterns; it does not publish the exact six pattern timing sequences. We must not claim exact REV1 parity from this MIDI map alone.
 
 Serato reference: [Pioneer DJ DDJ-REV1 Quickstart Guide](https://support.serato.com/hc/en-us/articles/10173701209103-Pioneer-DJ-DDJ-REV1-Quickstart-Guide).
 
